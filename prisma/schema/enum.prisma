@@ -1,0 +1,11 @@
+enum UserRole { 
+    ADMIN
+    MODERATOR
+    USER
+}
+
+enum AuthProvider {
+    GOOGLE
+    FACEBOOK
+    CREDENTIALS
+}

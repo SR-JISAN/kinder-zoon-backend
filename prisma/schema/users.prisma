@@ -1,0 +1,18 @@
+model Users {
+    id String @id @default(uuid())
+    user_name String
+    email String @unique
+    password String?
+    role UserRole @default(USER)
+    provider AuthProvider @default(CREDENTIALS)
+    google_id String? @unique
+    facebook_id String? @unique
+    profile_image String?
+    profile_image_id String?
+    created_at DateTime @default(now())
+    updated_at DateTime @updatedAt
+
+@@index([user_name])
+@@index([role])
+@@map("users")
+}
