@@ -9,3 +9,10 @@ enum AuthProvider {
     FACEBOOK
     CREDENTIALS
 }
+
+enum userStatus {
+    ACTIVE
+    PENDING
+    BLOCKED
+    DELETED
+}

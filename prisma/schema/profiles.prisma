@@ -1,0 +1,17 @@
+model Profiles {
+    id String @id @default(uuid())
+    first_name String?
+    last_name String?
+    phone String?
+    address String?
+    city String?
+    state String?
+    country String?
+    postal_code String?
+    user_id String @unique
+    user Users @relation(fields: [user_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+    created_at DateTime @default(now())
+    updated_at DateTime @updatedAt
+
+@@map("profiles")
+}

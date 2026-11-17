@@ -9,6 +9,11 @@ model Users {
     facebook_id String? @unique
     profile_image String?
     profile_image_id String?
+    verified Boolean @default(false)
+    user_status userStatus @default(PENDING)
+    isDeleted Boolean @default(false)
+    profile Profiles?
+    deleted_at DateTime?
     created_at DateTime @default(now())
     updated_at DateTime @updatedAt
 
