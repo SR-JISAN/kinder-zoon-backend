@@ -6,9 +6,14 @@ import express, {
 import cors from "cors";
 import config from "./config";
 import statusCode from "http-status";
+import { auth } from "./lib/auth";
+import { toNodeHandler } from "better-auth/node";
 
 
 const app:Application = express();
+
+
+
 
 
 app.use(cors({
@@ -17,6 +22,9 @@ app.use(cors({
     ],
     credentials:true
 }));
+
+
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
