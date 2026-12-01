@@ -8,6 +8,7 @@ import config from "./config";
 import statusCode from "http-status";
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
+import { authRouter } from "./modules/auth/auth.route";
 
 
 const app:Application = express();
@@ -24,13 +25,16 @@ app.use(cors({
 }));
 
 
-app.all("/api/auth/*splat", toNodeHandler(auth));
+app.all("/api/auths/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
 app.use(express.urlencoded({
     extended:true
 }));
+
+
+app.use("/api/auth", authRouter);
 
 
 app.get("/",(req:Request, res: Response)=>{

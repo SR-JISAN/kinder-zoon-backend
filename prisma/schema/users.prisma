@@ -2,16 +2,14 @@ model Users {
     id String @id @default(uuid())
     user_name String
     email String @unique
-    password String?
     role UserRole @default(USER)
-    provider AuthProvider @default(CREDENTIALS)
-    google_id String? @unique
-    facebook_id String? @unique
+
     profile_image String?
     profile_image_id String?
     verified Boolean @default(false)
-    user_status userStatus @default(PENDING)
+    user_status userStatus @default(ACTIVE)
     isDeleted Boolean @default(false)
+
     profile Profiles?
     sessions Session[]
     accounts Account[]
@@ -21,5 +19,6 @@ model Users {
 
 @@index([user_name])
 @@index([role])
+@@index([user_status])
 @@map("users")
 }

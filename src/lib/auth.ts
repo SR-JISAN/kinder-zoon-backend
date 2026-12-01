@@ -10,7 +10,7 @@ export const auth = betterAuth({
 
   baseURL: config.better_auth_url,
   secret: config.better_auth_secret,
-
+  basePath: "/api/auths",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -20,7 +20,6 @@ export const auth = betterAuth({
 
     fields: {
       name: "user_name",
-      email: "email",
       emailVerified: "verified",
       image: "profile_image",
       createdAt: "created_at",
@@ -29,10 +28,24 @@ export const auth = betterAuth({
 
     additionalFields: {
       role: {
-        type: ["ADMIN", "MODERATOR", "USER"],
+        type: "string",
         required: false,
         defaultValue: "USER",
         input: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await prisma.profiles.create({
+            data: {
+              user_id: user.id,
+            },
+          });
+        },
       },
     },
   },

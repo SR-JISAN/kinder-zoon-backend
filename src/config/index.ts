@@ -11,4 +11,10 @@ export default {
     frontend_url: process.env.FRONTEND_URL!,
     better_auth_url: process.env.BETTER_AUTH_URL!,
     better_auth_secret: process.env.BETTER_AUTH_SECRET!,
+    admin_name: process.env.ADMIN_NAME!,
+    admin_email: process.env.ADMIN_EMAIL!,
+    admin_password: process.env.ADMIN_PASSWORD!,
+    moderator_name: process.env.MODERATOR_NAME!,
+    moderator_email: process.env.MODERATOR_EMAIL!,
+    moderator_password: process.env.MODERATOR_PASSWORD!,
 }

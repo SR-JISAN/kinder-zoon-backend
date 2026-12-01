@@ -4,15 +4,9 @@ enum UserRole {
     USER
 }
 
-enum AuthProvider {
-    GOOGLE
-    FACEBOOK
-    CREDENTIALS
-}
 
 enum userStatus {
     ACTIVE
-    PENDING
     BLOCKED
     DELETED
 }

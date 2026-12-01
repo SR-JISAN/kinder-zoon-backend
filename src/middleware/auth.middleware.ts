@@ -45,14 +45,15 @@ export const requireAuth = async(req:AuthenticatedRequest, res: Response, next: 
     if (
       !dbUser ||
       dbUser.isDeleted ||
-      dbUser.user_status !== "ACTIVE"
+      dbUser.user_status !== "ACTIVE" ||
+      !dbUser.verified
     ) {
-        return SendResponse(res, {
-          success: false,
-          statusCode: statusCode.FORBIDDEN,
-          message: "Your account is not active",
-          data: null,
-        });
+      return SendResponse(res, {
+        success: false,
+        statusCode: statusCode.FORBIDDEN,
+        message: "Your account is not active or verified",
+        data: null,
+      });
     };
 
     req.user = {
@@ -62,8 +63,9 @@ export const requireAuth = async(req:AuthenticatedRequest, res: Response, next: 
 
     req.session = session.session;
     next()
-    } catch (error) {
+    } catch (error:any) {
         console.log(error)
+        next(error)
     };
 
 };
@@ -82,9 +84,9 @@ export const requireRole = (...roles: userRole[])=>{
         if(!roles.includes(req.user.role)){
             return SendResponse(res, {
               success: false,
-              statusCode: statusCode.UNAUTHORIZED,
+              statusCode: statusCode.FORBIDDEN,
               message: "You don't have permission",
-              data:null
+              data: null,
             });
         }
         next()
