@@ -16,3 +16,8 @@ export interface IProfile {
     country? : string
     postal_code? : string
 }
+
+export interface ILogin {
+    email: string
+    password: string
+}

@@ -9,6 +9,7 @@ import statusCode from "http-status";
 import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 import { authRouter } from "./modules/auth/auth.route";
+import { globalError } from "./middleware/global.error";
 
 
 const app:Application = express();
@@ -43,5 +44,7 @@ app.get("/",(req:Request, res: Response)=>{
         message:"Kinder Zoon Server is running successfully"
     })
 });
+
+app.use(globalError);
 
 export default app;

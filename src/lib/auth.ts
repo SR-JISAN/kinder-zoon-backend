@@ -3,6 +3,11 @@ import { betterAuth } from "better-auth";
 import prisma from "./prisma";
 import config from "../config";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
+import { emailOTP } from "better-auth/plugins";
+import path from "path";
+import { transporter } from "./nodeMailer";
+import ejs from "ejs";
+import { renderVerificationEmail } from "../utils/emailTemplate";
 
 
 export const auth = betterAuth({
@@ -54,7 +59,38 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    requireEmailVerification: true
   },
+  plugins:[
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 300,
+      sendVerificationOnSignUp: true,
+      async sendVerificationOTP({
+        email, otp, type
+      }){
+        if (type !== "email-verification"){ return};
+
+         const user = await prisma.users.findUnique({
+            where: { email },
+            select: {
+               user_name: true,
+              },
+            });
+      const html = renderVerificationEmail({
+        name: user?.user_name || "Kinder Zoon User",
+        otp,
+      });
+
+      await transporter.sendMail({
+        from: `"Kinder Zoon" <${config.sender_email}>`,
+        to: email,
+        subject: "Verify Your Email - Kinder Zoon",
+        html,
+      });
+      }
+    })
+  ],
   trustedOrigins: [config.frontend_url],
   session: {
     expiresIn: 60 * 60 * 24 * 7,

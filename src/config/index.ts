@@ -17,4 +17,7 @@ export default {
     moderator_name: process.env.MODERATOR_NAME!,
     moderator_email: process.env.MODERATOR_EMAIL!,
     moderator_password: process.env.MODERATOR_PASSWORD!,
+    smtp_user: process.env.SMTP_USER!,
+    smtp_password: process.env.SMTP_PASSWORD!,
+    sender_email: process.env.SENDER_EMAIL!
 }

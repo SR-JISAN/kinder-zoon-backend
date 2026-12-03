@@ -7,4 +7,6 @@ const router = Router();
 
 router.post("/register",validationRequest(authValidation.registerValidationSchema),  authController.registerController);
 
+router.post("/login", authController.loginController);
+
 export const authRouter : Router = router;

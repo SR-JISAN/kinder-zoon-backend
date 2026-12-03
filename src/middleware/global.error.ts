@@ -18,10 +18,13 @@ export const globalError: ErrorRequestHandler = (
   let errorMessage = "Internal Server Error";
   let errorName = "Internal Server Error";
 
+  let errorDetails: { field: string; message: string }[] | undefined;
+
   if (error instanceof AppError) {
     statusCode = error.statusCode;
     errorMessage = error.message;
     errorName = error.name;
+    errorDetails = error.errors;
   } else if (error instanceof Prisma.PrismaClientValidationError) {
     statusCode = httpStatus.BAD_REQUEST;
     errorMessage = "Invalid data provided";
@@ -73,6 +76,9 @@ export const globalError: ErrorRequestHandler = (
       : statusCode >= 500
         ? "Internal Server Error"
         : errorMessage,
+
+    errors: errorDetails,
+
     error: isDevelopment ? error : undefined,
     stack: isDevelopment && error instanceof Error ? error.stack : undefined,
   });

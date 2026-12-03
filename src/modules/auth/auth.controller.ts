@@ -17,7 +17,30 @@ const registerController = CatchAsync(async(req:Request, res:Response)=>{
 });
 
 
+const loginController = CatchAsync(async(req: Request, res: Response)=>{
+
+    
+    const { cookies, result } = await authService.loginService(
+      req.body,
+      req.headers,
+    );
+
+    if (cookies && cookies.length > 0) {
+      res.setHeader("Set-Cookie", cookies);
+    };
+
+    SendResponse(res,{
+        success: true,
+        statusCode: StatusCode.OK,
+        message: "You have Logged In Successfully",
+        data:result
+    });
+
+});
+
+
 
 export const authController = {
-    registerController
+    registerController,
+    loginController
 };
