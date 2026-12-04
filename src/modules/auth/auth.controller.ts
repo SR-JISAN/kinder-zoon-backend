@@ -62,11 +62,46 @@ const loginController = CatchAsync(async(req: Request, res: Response)=>{
 
 });
 
+const forgetPassController = CatchAsync(async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  const result = await authService.forgetPassService(email);
+
+  SendResponse(res, {
+    statusCode: StatusCode.OK,
+    success: true,
+    message: "If your account is eligible, a password reset OTP will be sent.",
+    data: {
+      email: result.email,
+    },
+  });
+});
+
+
+const resetPassController = CatchAsync(async (req: Request, res: Response) => {
+  const { email, otp, newPassword, confirmPassword } = req.body;
+
+  const result = await authService.resetPassService(
+    email,
+    otp,
+    newPassword,
+    confirmPassword,
+  );
+
+  SendResponse(res, {
+    statusCode: StatusCode.OK,
+    success: true,
+    message: "Password reset successfully.",
+    data: result
+  });
+});
 
 
 export const authController = {
-    registerController,
-    emailVerificationController,
-    loginController,
-    resendOtpController
+  registerController,
+  emailVerificationController,
+  loginController,
+  resendOtpController,
+  forgetPassController,
+  resetPassController,
 };

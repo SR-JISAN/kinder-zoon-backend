@@ -84,8 +84,64 @@ const loginValidationSchema = z.object({
 
 });
 
+const emailVerifyValidationSchema = z.object({
+  email: z
+    .string({ message: "Email is required" })
+    .trim()
+    .toLowerCase()
+    .email("Please enter a valid email address")
+    .refine((email) => {
+      const allowedDomains = [
+        "gmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+        "yahoo.com",
+        "icloud.com",
+        "proton.me",
+        "protonmail.com",
+      ];
+
+      const domain = email.split("@")[1] as string;
+
+      return allowedDomains.includes(domain);
+    }, "Please use a supported email provider (Gmail, Outlook, Yahoo, iCloud, etc.)"),
+
+  otp: z
+    .string({ message: "OTP is required" })
+    .length(6, "OTP must be exactly 6 digits")
+    .regex(/^\d{6}$/, "OTP must contain only 6 digits")
+});
+
+const resendOtpValidationSchema = z.object({
+  email: z
+    .string({ message: "Email is required" })
+    .trim()
+    .toLowerCase()
+    .email("Please enter a valid email address")
+    .refine((email) => {
+      const allowedDomains = [
+        "gmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+        "yahoo.com",
+        "icloud.com",
+        "proton.me",
+        "protonmail.com",
+      ];
+
+      const domain = email.split("@")[1] as string;
+
+      return allowedDomains.includes(domain);
+    }, "Please use a supported email provider (Gmail, Outlook, Yahoo, iCloud, etc.)"),
+
+});
+
 export const authValidation = {
   registerValidationSchema,
-  loginValidationSchema
+  loginValidationSchema,
+  emailVerifyValidationSchema,
+  resendOtpValidationSchema,
 };
 

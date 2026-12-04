@@ -107,6 +107,41 @@ const emailVerificationService = async (payload: IVerifyEmail) => {
 };
 
 
+const resendOtpService = async (email: string) => {
+  const userEmail = email.trim().toLocaleLowerCase();
+
+  const user = await prisma.users.findUnique({
+    where: {
+      email: userEmail,
+    },
+    select: {
+      id: true,
+      verified: true,
+    },
+  });
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "Account not found");
+  }
+
+  // Already verified users don't need another OTP
+  if (user.verified) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
+  }
+
+  await auth.api.sendVerificationOTP({
+    body: {
+      email: userEmail,
+      type: "email-verification",
+    },
+  });
+  return {
+    email: userEmail,
+  };
+};
+
+
+
+
 const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
    const userEmail = payload.email.trim().toLowerCase();
    
@@ -166,42 +201,78 @@ const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
      result: {
        user: data.user,
        token: data.token,
-     },
-   };
-};
-
-
-const resendOtpService = async (email: string)=>{
-    const userEmail = email.trim().toLocaleLowerCase();
-
-    const user = await prisma.users.findUnique({
-      where: {
-        email: userEmail,
       },
-      select: {
-        id: true,
-        verified: true,
-      },
-    });
-    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "Account not found");
     };
+  };
+  
 
-    // Already verified users don't need another OTP
-    if (user.verified) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
+
+const forgetPassService = async (email: string) => {
+  const userEmail = email.trim().toLowerCase();
+
+  const user = await prisma.users.findUnique({
+    where: {
+      email: userEmail,
+    },
+    select: {
+      verified: true,
+      user_status: true,
+    },
+  });
+
+  if (
+    !user ||
+    !user.verified ||
+    user.user_status === "BLOCKED" ||
+    user.user_status === "DELETED"
+  ) {
+    return {
+      email: userEmail,
+      message:
+        "If your account is eligible, a password reset OTP will be sent.",
     };
+  }
 
-    await auth.api.sendVerificationOTP({
-      body: {
-        email: userEmail,
-        type: "email-verification",
-      },
-    });
-return {
+  const result = await auth.api.requestPasswordResetEmailOTP({
+    body: {
+      email: userEmail,
+    },
+  });
+
+
+  return {
     email: userEmail,
   };
 };
+
+
+const resetPassService = async (
+  email: string,
+  otp: string,
+  newPassword: string,
+  confirmPassword:string
+) => {
+  const userEmail = email.trim().toLowerCase();
+  
+  if(newPassword !== confirmPassword){
+    throw new AppError(httpStatus.CONFLICT,"New Password and confirm password did not matched.")
+  };
+
+  const result = await auth.api.resetPasswordEmailOTP({
+    body: {
+      email: userEmail,
+      otp,
+      password: newPassword,
+    },
+  });
+
+  return {
+    
+    result,
+  };
+};
+  
+  
 
 
 export const authService = {
@@ -209,4 +280,6 @@ export const authService = {
     emailVerificationService,
     loginService,
     resendOtpService,
+    forgetPassService,
+    resetPassService,
 }

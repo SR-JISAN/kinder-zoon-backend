@@ -5,7 +5,9 @@ import config from "../config";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins";
 import { transporter } from "./nodeMailer";
-import { renderVerificationEmail } from "../utils/emailTemplate";
+import { renderForgetPasswordEmail, renderVerificationEmail } from "../utils/emailTemplate";
+import AppError from "../utils/appError";
+import  httpStatus from "http-status"
 
 
 export const auth = betterAuth({
@@ -45,38 +47,62 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     requireEmailVerification: true
   },
+
+
   plugins:[
     emailOTP({
       otpLength: 6,
-      expiresIn: 90,
+      expiresIn: 300,
       sendVerificationOnSignUp: true,
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({
         email, otp, type
       }){
-        if (type !== "email-verification"){ return};
-
          const user = await prisma.users.findUnique({
             where: { email },
             select: {
                user_name: true,
               },
             });
-      const html = renderVerificationEmail({
-        name: user?.user_name || "Kinder Zoon User",
-        otp,
-        expiresInMinutes: 1.5,
-      });
+
+        const name = user?.user_name || "Kinder Zoon User";
+
+        let html: string;
+        let subject: string;
+
+        if (type === "email-verification") {
+          html = renderVerificationEmail({
+            name,
+            otp,
+            expiresInMinutes: 5,
+          });
+
+          subject = "Verify Your Email - Kinder Zoon";
+        } else if (type === "forget-password") {
+          html = renderForgetPasswordEmail({
+            name,
+            otp,
+            expiresInMinutes: 5,
+          });
+
+          subject = "Password Reset OTP - Kinder Zoon";
+        } else {
+          throw new AppError(httpStatus.BAD_REQUEST,`Unsupported OTP type: ${type}`);
+        };
 
       await transporter.sendMail({
         from: `"Kinder Zoon" <${config.sender_email}>`,
         to: email,
-        subject: "Verify Your Email - Kinder Zoon",
+        subject,
         html,
       });
       }
     })
   ],
+
+
+
+
   trustedOrigins: [config.frontend_url],
   session: {
     expiresIn: 60 * 60 * 24 * 7,

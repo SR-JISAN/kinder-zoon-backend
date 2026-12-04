@@ -2,19 +2,30 @@ import ejs from "ejs";
 import fs from "fs";
 import path from "path";
 
+const templateDir = path.join(process.cwd(), "src", "template");
 
-const templatePath = path.join(
-  process.cwd(),
-  "src",
-  "template",
-  "verify-email.ejs",
-);
+const loadTemplate = (fileName: string) => {
+  const templatePath = path.join(templateDir, fileName);
 
-const templateContent = fs.readFileSync(templatePath, "utf-8");
+  const templateContent = fs.readFileSync(templatePath, "utf-8");
 
-const compiledTemplate = ejs.compile(templateContent)
-
-export const renderVerificationEmail=(data:{name: string , otp: string, expiresInMinutes: number} )=>{
-     return compiledTemplate(data);
+  return ejs.compile(templateContent);
 };
 
+// Compile templates only once
+const registrationTemplate = loadTemplate("verify-email.ejs");
+const forgetPasswordTemplate = loadTemplate("forget-password.ejs");
+
+interface OTPEmailData {
+  name: string;
+  otp: string;
+  expiresInMinutes: number;
+}
+
+export const renderVerificationEmail = (data: OTPEmailData) => {
+  return registrationTemplate(data);
+};
+
+export const renderForgetPasswordEmail = (data: OTPEmailData) => {
+  return forgetPasswordTemplate(data);
+};
