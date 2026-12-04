@@ -49,7 +49,43 @@ const registerValidationSchema = z.object({
       .optional(),
 
 });
+const loginValidationSchema = z.object({
+
+
+    email: z
+      .string({ message: "Email is required" })
+      .trim()
+      .toLowerCase()
+      .email("Please enter a valid email address")
+      .refine((email) => {
+        const allowedDomains = [
+          "gmail.com",
+          "outlook.com",
+          "hotmail.com",
+          "live.com",
+          "yahoo.com",
+          "icloud.com",
+          "proton.me",
+          "protonmail.com",
+        ];
+
+        const domain = email.split("@")[1] as string;
+
+        return allowedDomains.includes(domain);
+      }, "Please use a supported email provider (Gmail, Outlook, Yahoo, iCloud, etc.)"),
+
+    password: z
+      .string({ message: "Password is required" })
+      .min(8, "Password must be at least 8 characters")
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])/,
+        "Password must have 1 uppercase, 1 lowercase, 1 number & 1 special character",
+      ),
+
+});
 
 export const authValidation = {
   registerValidationSchema,
+  loginValidationSchema
 };
+

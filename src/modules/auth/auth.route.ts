@@ -7,6 +7,10 @@ const router = Router();
 
 router.post("/register",validationRequest(authValidation.registerValidationSchema),  authController.registerController);
 
-router.post("/login", authController.loginController);
+router.post("/verify-email", authController.emailVerificationController);
+
+router.post("/resend-otp", authController.resendOtpController);
+
+router.post("/login",validationRequest(authValidation.loginValidationSchema), authController.loginController);
 
 export const authRouter : Router = router;

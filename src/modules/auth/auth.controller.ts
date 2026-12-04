@@ -11,15 +11,39 @@ const registerController = CatchAsync(async(req:Request, res:Response)=>{
    SendResponse(res,{
     success:true,
     statusCode: StatusCode.CREATED,
-    message: "Your Account Created Successfully",
+    message: "Otp send successfully. Please verify your email.",
     data: result
    })
+});
+
+const emailVerificationController = CatchAsync(async(req: Request, res: Response)=>{
+     const result = await authService.emailVerificationService(req.body);
+
+     SendResponse(res, {
+       statusCode: StatusCode.OK,
+       success: true,
+       message: "Registration completed successfully",
+       data: result,
+     });
+});
+
+const resendOtpController = CatchAsync(async(req: Request, res: Response)=>{
+     const result = await authService.resendOtpService(
+       req.body.email,
+     );
+
+     SendResponse(res, {
+       statusCode: StatusCode.OK,
+       success: true,
+       message: "Verification OTP sent successfully",
+       data: result,
+     });
 });
 
 
 const loginController = CatchAsync(async(req: Request, res: Response)=>{
 
-    
+
     const { cookies, result } = await authService.loginService(
       req.body,
       req.headers,
@@ -42,5 +66,7 @@ const loginController = CatchAsync(async(req: Request, res: Response)=>{
 
 export const authController = {
     registerController,
-    loginController
+    emailVerificationController,
+    loginController,
+    resendOtpController
 };

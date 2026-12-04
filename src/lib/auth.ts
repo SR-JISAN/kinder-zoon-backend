@@ -41,20 +41,6 @@ export const auth = betterAuth({
     },
   },
 
-  databaseHooks: {
-    user: {
-      create: {
-        after: async (user) => {
-          await prisma.profiles.create({
-            data: {
-              user_id: user.id,
-            },
-          });
-        },
-      },
-    },
-  },
-
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -66,6 +52,7 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 300,
       sendVerificationOnSignUp: true,
+      overrideDefaultEmailVerification: true,
       async sendVerificationOTP({
         email, otp, type
       }){

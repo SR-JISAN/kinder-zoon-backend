@@ -2,12 +2,16 @@ import { IncomingHttpHeaders } from "http";
 import { auth } from "../../lib/auth";
 import prisma from "../../lib/prisma";
 import AppError from "../../utils/appError";
-import { ILogin, IUser } from "./auth.interface";
+import { ILogin, IUser, IVerifyEmail } from "./auth.interface";
 import httpStatus from "http-status";
 import { fromNodeHeaders } from "better-auth/node";
+import path from "path";
+import { transporter } from "../../lib/nodeMailer";
+import config from "../../config";
+import ejs from "ejs"
 
 const registerService = async (user:IUser)=>{
-    const {user_name,email,password,profile} = user ;
+    const {user_name,email,password} = user ;
     const userEmail = email.trim().toLocaleLowerCase();
 
    const authResponse = await auth.api.signUpEmail({
@@ -22,35 +26,84 @@ const registerService = async (user:IUser)=>{
      throw new AppError(httpStatus.BAD_REQUEST, "User registration failed");
    };
 
-   if(profile){
-    await prisma.profiles.upsert({
-      where: {
-        user_id: authResponse.user.id,
-      },
-      update: {
-        phone: profile.phone,
-        address: profile.address,
-        city: profile.city,
-        state: profile.state,
-        country: profile.country,
-        postal_code: profile.postal_code,
-      },
-      create: {
-        user_id: authResponse.user.id,
-        phone: profile.phone,
-        address: profile.address,
-        city: profile.city,
-        state: profile.state,
-        country: profile.country,
-        postal_code: profile.postal_code,
-      },
-    });
-   };
 
    return {
-    ...authResponse.user,
-    profile: profile
+    email: userEmail,
    };
+};
+
+const emailVerificationService = async (payload: IVerifyEmail) => {
+  const userEmail = payload.email.trim().toLowerCase();
+
+  // Step 1: Verify OTP through Better Auth
+  const verification = await auth.api.verifyEmailOTP({
+    body: {
+      email: userEmail,
+      otp: payload.otp,
+    },
+  });
+
+  if (!verification) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Email verification failed");
+  }
+
+  // Step 2: Find verified user
+  const user = await prisma.users.findUnique({
+    where: {
+      email: userEmail,
+    },
+    select: {
+      id: true,
+      user_name: true,
+      email: true,
+      verified: true
+    },
+  });
+
+  if (!user || !user.verified) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Email verification unsuccessful",
+    );
+  }
+
+  const profileData = Object.fromEntries(
+    Object.entries(payload.profile ?? {}).filter(
+      ([_, value]) => value !== undefined,
+    ),
+  );
+
+  // Step 3: Save profile information
+  await prisma.profiles.upsert({
+    where: {
+      user_id: user.id,
+    },
+
+    update: profileData,
+
+    create: {
+      user_id: user.id,
+      ...profileData,
+    },
+  });
+
+  const templatePath = path.join(process.cwd(), "/src/template/welcome-mail.ejs");
+
+  const html = await ejs.renderFile(templatePath, {
+      name: user.user_name,
+      shopUrl : config.frontend_url
+    });
+
+  await transporter.sendMail({
+    from: config.sender_email,
+    to: user.email,
+    subject : "Warm Welcome to Kinder Zoon",
+    html
+  });
+
+  return {
+   user
+  };
 };
 
 
@@ -91,6 +144,23 @@ const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
 
    const cookies = response.headers.getSetCookie();
 
+   const templatePath = path.join(
+     process.cwd(),
+     "/src/template/welcome-mail.ejs",
+   );
+
+   const html = await ejs.renderFile(templatePath, {
+     name: data.user.name,
+     shopUrl: config.frontend_url,
+   });
+
+   await transporter.sendMail({
+     from: config.sender_email,
+     to: data.user.email,
+     subject: "Warm Welcome to Kinder Zoon",
+     html,
+   });
+
    return {
      cookies,
      result: {
@@ -101,7 +171,40 @@ const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
 };
 
 
+const resendOtpService = async (email: string)=>{
+    const userEmail = email.trim().toLocaleLowerCase();
+
+    const user = await prisma.users.findUnique({
+      where: {
+        email: userEmail,
+      },
+      select: {
+        id: true,
+        verified: true,
+      },
+    });
+    if (!user) {
+      throw new AppError(httpStatus.NOT_FOUND, "Account not found");
+    };
+
+    // Already verified users don't need another OTP
+    if (user.verified) {
+      throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
+    };
+
+  const response =await auth.api.sendVerificationOTP({
+      body: {
+        email: userEmail,
+        type: "email-verification",
+      },
+    });
+   console.log(response)
+};
+
+
 export const authService = {
     registerService,
-    loginService
+    emailVerificationService,
+    loginService,
+    resendOtpService,
 }
