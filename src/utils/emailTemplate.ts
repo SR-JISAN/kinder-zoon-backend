@@ -14,7 +14,7 @@ const templateContent = fs.readFileSync(templatePath, "utf-8");
 
 const compiledTemplate = ejs.compile(templateContent)
 
-export const renderVerificationEmail=(data:{name: string , otp: string} )=>{
+export const renderVerificationEmail=(data:{name: string , otp: string, expiresInMinutes: number} )=>{
      return compiledTemplate(data);
 };
 

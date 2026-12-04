@@ -1,70 +1,70 @@
-
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verify Your Email</title>
-</head>
-<body style="
-  margin: 0;
-  padding: 30px 10px;
-  background: #f4f6f8;
-  font-family: Arial, sans-serif;
-">
-  <div style="
-    max-width: 500px;
-    margin: auto;
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 35px 25px;
-    text-align: center;
-  ">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Your Email</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 30px 10px;
+      background: #f4f6f8;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <div
+      style="
+        max-width: 500px;
+        margin: auto;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 35px 25px;
+        text-align: center;
+      "
+    >
+      <h2 style="color: #222">Welcome to Kinder Zoon!</h2>
 
-    <h2 style="color: #222;">
-      Welcome to Kinder Zoon!
-    </h2>
+      <p style="color: #666; font-size: 15px">Hello <%= name %>,</p>
 
-    <p style="color: #666; font-size: 15px;">
-      Hello <%= name %>,
-    </p>
+      <p style="color: #666; line-height: 1.6">
+        Thank you for registering with Kinder Zoon. Please use the verification
+        code below to verify your email address.
+      </p>
 
-    <p style="color: #666; line-height: 1.6;">
-      Thank you for registering with Kinder Zoon.
-      Please use the verification code below
-      to verify your email address.
-    </p>
+      <div
+        style="
+          margin: 30px 0;
+          padding: 20px;
+          background: #f0f7ff;
+          border-radius: 8px;
+        "
+      >
+        <h1
+          style="
+            margin: 0;
+            color: #2563eb;
+            letter-spacing: 10px;
+            font-size: 32px;
+          "
+        >
+          <%= otp %>
+        </h1>
+      </div>
 
-    <div style="
-      margin: 30px 0;
-      padding: 20px;
-      background: #f0f7ff;
-      border-radius: 8px;
-    ">
-      <h1 style="
-        margin: 0;
-        color: #2563eb;
-        letter-spacing: 10px;
-        font-size: 32px;
-      ">
-        <%= otp %>
-      </h1>
+      <p style="color: #777; font-size: 14px">
+        This OTP will expire in <%= expiresInMinutes %> minutes.
+      </p>
+
+      <p style="color: #999; font-size: 12px; margin-top: 35px">
+        If you did not create an account, please ignore this email.
+      </p>
+
+      <hr style="border: 0; border-top: 1px solid #eee" />
+
+      <p style="color: #aaa; font-size: 12px">
+        © 2026 Kinder Zoon. All rights reserved.
+      </p>
     </div>
-
-    <p style="color: #777; font-size: 14px;">
-      This OTP will expire in 5 minutes.
-    </p>
-
-    <p style="color: #999; font-size: 12px; margin-top: 35px;">
-      If you did not create an account, please ignore this email.
-    </p>
-
-    <hr style="border: 0; border-top: 1px solid #eee;" />
-
-    <p style="color: #aaa; font-size: 12px;">
-      © 2026 Kinder Zoon. All rights reserved.
-    </p>
-
-  </div>
-</body>
+  </body>
 </html>

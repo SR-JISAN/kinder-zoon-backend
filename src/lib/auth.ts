@@ -4,9 +4,7 @@ import prisma from "./prisma";
 import config from "../config";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { emailOTP } from "better-auth/plugins";
-import path from "path";
 import { transporter } from "./nodeMailer";
-import ejs from "ejs";
 import { renderVerificationEmail } from "../utils/emailTemplate";
 
 
@@ -50,7 +48,7 @@ export const auth = betterAuth({
   plugins:[
     emailOTP({
       otpLength: 6,
-      expiresIn: 300,
+      expiresIn: 90,
       sendVerificationOnSignUp: true,
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({
@@ -67,6 +65,7 @@ export const auth = betterAuth({
       const html = renderVerificationEmail({
         name: user?.user_name || "Kinder Zoon User",
         otp,
+        expiresInMinutes: 1.5,
       });
 
       await transporter.sendMail({

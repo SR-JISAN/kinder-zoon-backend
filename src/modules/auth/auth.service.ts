@@ -192,13 +192,15 @@ const resendOtpService = async (email: string)=>{
       throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
     };
 
-  const response =await auth.api.sendVerificationOTP({
+    await auth.api.sendVerificationOTP({
       body: {
         email: userEmail,
         type: "email-verification",
       },
     });
-   console.log(response)
+return {
+    email: userEmail,
+  };
 };
 
 
