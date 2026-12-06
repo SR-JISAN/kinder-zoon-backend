@@ -8,6 +8,8 @@ import { transporter } from "./nodeMailer";
 import { renderForgetPasswordEmail, renderVerificationEmail } from "../utils/emailTemplate";
 import AppError from "../utils/appError";
 import  httpStatus from "http-status"
+import { emailQueue } from "../queues/email.queue";
+import { EMAIL_JOB } from "../queues/email.types";
 
 
 export const auth = betterAuth({
@@ -45,25 +47,22 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    requireEmailVerification: true
+    requireEmailVerification: true,
   },
 
-
-  plugins:[
+  plugins: [
     emailOTP({
       otpLength: 6,
       expiresIn: 300,
       sendVerificationOnSignUp: true,
       overrideDefaultEmailVerification: true,
-      async sendVerificationOTP({
-        email, otp, type
-      }){
-         const user = await prisma.users.findUnique({
-            where: { email },
-            select: {
-               user_name: true,
-              },
-            });
+      async sendVerificationOTP({ email, otp, type }) {
+        const user = await prisma.users.findUnique({
+          where: { email },
+          select: {
+            user_name: true,
+          },
+        });
 
         const name = user?.user_name || "Kinder Zoon User";
 
@@ -87,21 +86,65 @@ export const auth = betterAuth({
 
           subject = "Password Reset OTP - Kinder Zoon";
         } else {
-          throw new AppError(httpStatus.BAD_REQUEST,`Unsupported OTP type: ${type}`);
-        };
+          throw new AppError(
+            httpStatus.BAD_REQUEST,
+            `Unsupported OTP type: ${type}`,
+          );
+        }
 
-      await transporter.sendMail({
-        from: `"Kinder Zoon" <${config.sender_email}>`,
-        to: email,
-        subject,
-        html,
-      });
-      }
-    })
+        await transporter.sendMail({
+          from: `"Kinder Zoon" <${config.sender_email}>`,
+          to: email,
+          subject,
+          html,
+        });
+      },
+    }),
   ],
 
+  socialProviders: {
+    google: {
+      clientId: config.google_client_id,
+      clientSecret: config.google_client_secret,
+    },
+  },
 
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          // 1. Automatically create user profile
+          await prisma.profiles.upsert({
+            where: {
+              user_id: user.id,
+            },
+            update: {},
+            create: {
+              user_id: user.id,
+            },
+          });
 
+          // 2. Queue welcome email
+          try {
+            await emailQueue.add(
+              EMAIL_JOB.WELCOME,
+              {
+                name: user.name || "Kinder Zoon User",
+                email: user.email,
+                shopUrl: config.frontend_url,
+              },
+              {
+                jobId: `welcome-${user.id}`,
+              },
+            );
+
+          } catch (error) {
+            console.error("Failed to queue welcome email:", error);
+          }
+        },
+      },
+    },
+  },
 
   trustedOrigins: [config.frontend_url],
   session: {

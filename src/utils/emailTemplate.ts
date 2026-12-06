@@ -29,3 +29,14 @@ export const renderVerificationEmail = (data: OTPEmailData) => {
 export const renderForgetPasswordEmail = (data: OTPEmailData) => {
   return forgetPasswordTemplate(data);
 };
+
+interface WelcomeEmailData {
+  name: string;
+  shopUrl: string;
+}
+
+export const renderWelcomeEmail = ({ name, shopUrl }:  WelcomeEmailData) => {
+  const template = loadTemplate("welcome-mail.ejs");
+
+  return template({ name, shopUrl });
+};
