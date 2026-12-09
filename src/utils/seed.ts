@@ -35,22 +35,18 @@ export const AdminSeed = async ()=>{
            }
          });
 
-     const createAdmin = await prisma.users.update ({
-            where: {
-                id: result.user.id
-            },
-            data:{
-                role: UserRole.ADMIN,
-                profile:{
-                   create :{
-                        phone:null
-                    }
-                }
-            }, 
-            include:{
-                profile: true
-            }
-        })
+     const createAdmin = await prisma.users.update({
+       where: {
+         id: result.user.id,
+       },
+       data: {
+         role: UserRole.ADMIN,
+         verified: true,
+       },
+       include: {
+         profile: true,
+       },
+     });
 
         console.log(createAdmin);
     } catch (error) {
@@ -67,9 +63,9 @@ export const AdminSeed = async ()=>{
 export const ModeratorSeed = async ()=>{
     try {
         const isExistModerator = await prisma.users.findFirst({
-            where:{
-                role: UserRole.MODERATOR
-            }
+          where: {
+            role: UserRole.MODERATOR,
+          },
         });
 
         if(isExistModerator){
@@ -93,22 +89,18 @@ export const ModeratorSeed = async ()=>{
            }
          });
 
-     const createModerator = await prisma.users.update ({
-            where: {
-                id: result.user.id
-            },
-            data:{
-                role: UserRole.MODERATOR,
-                profile:{
-                   create :{
-                        phone:null
-                    }
-                }
-            }, 
-            include:{
-                profile: true
-            }
-        })
+     const createModerator = await prisma.users.update({
+       where: {
+         id: result.user.id,
+       },
+       data: {
+         role: UserRole.MODERATOR,
+         verified: true,
+       },
+       include: {
+         profile: true,
+       },
+     });
 
         console.log(createModerator);
     } catch (error) {

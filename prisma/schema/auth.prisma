@@ -1,6 +1,6 @@
 
 model Session {
-  id        String   @id
+  id        String   @id @default(uuid())
   expiresAt DateTime
   token     String   @unique
   createdAt DateTime
@@ -16,8 +16,8 @@ model Session {
 }
 
 model Account {
-  id                    String    @id
-  accountId             String
+  id                    String    @id @default(uuid())
+  accountId             String 
   providerId            String
   userId                String
   accessToken           String?
@@ -32,12 +32,13 @@ model Account {
 
   user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([providerId, accountId])
   @@index([userId])
   @@map("accounts")
 }
 
 model Verification {
-  id         String    @id
+  id         String    @id @default(uuid())
   identifier String
   value      String
   expiresAt  DateTime

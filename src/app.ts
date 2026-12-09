@@ -10,6 +10,7 @@ import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 import { authRouter } from "./modules/auth/auth.route";
 import { globalError } from "./middleware/global.error";
+import { userRoute } from "./modules/users/user.route";
 
 
 const app:Application = express();
@@ -36,6 +37,8 @@ app.use(express.urlencoded({
 
 
 app.use("/api/auth", authRouter);
+
+app.use("/api/users", userRoute);
 
 
 app.get("/",(req:Request, res: Response)=>{

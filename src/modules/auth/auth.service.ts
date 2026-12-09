@@ -14,6 +14,16 @@ const registerService = async (user:IUser)=>{
     const {user_name,email,password} = user ;
     const userEmail = email.trim().toLocaleLowerCase();
 
+    const userExist = await prisma.users.findUnique({
+      where: {
+        email: userEmail
+      }
+    });
+
+    if(userExist){
+      throw new AppError(httpStatus.BAD_REQUEST,"This Email already have user. Try with another email")
+    };
+
    const authResponse = await auth.api.signUpEmail({
     body:{
         name: user_name,
@@ -140,14 +150,16 @@ const resendOtpService = async (email: string) => {
 };
 
 
-
-
 const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
    const userEmail = payload.email.trim().toLowerCase();
    
    const existingUser = await prisma.users.findUnique({
      where: { email: userEmail },
-     include: { profile: true },
+     include: { 
+      profile: true
+     
+      },
+      
    });
 
    if (existingUser) {
@@ -164,6 +176,7 @@ const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
        );
      }
    };
+    
 
    const response = await auth.api.signInEmail({
      body: {
