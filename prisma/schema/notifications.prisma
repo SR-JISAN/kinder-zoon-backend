@@ -1,0 +1,26 @@
+
+model Notifications {
+  id          String   @id @default(uuid())
+  user_id     String
+
+  type        String
+  title       String
+  message     String
+
+  data        Json?
+  action_url  String?
+
+  is_read     Boolean  @default(false)
+  read_at     DateTime?
+
+  dedupe_key  String?  @unique
+
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user Users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at(sort: Desc)])
+  @@index([user_id, is_read, created_at(sort: Desc)])
+  @@index([type, created_at])
+}

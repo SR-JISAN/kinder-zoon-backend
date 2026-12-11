@@ -10,3 +10,10 @@ enum userStatus {
     BLOCKED
     DELETED
 }
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}

@@ -13,6 +13,8 @@ model Users {
     profile Profiles?
     sessions Session[]
     accounts Account[]
+    notifications Notifications[]
+    notificationPreferences NotificationPreferences[]
     deleted_at DateTime?
     created_at DateTime @default(now())
     updated_at DateTime @updatedAt

@@ -176,6 +176,19 @@ const loginService = async(payload: ILogin, headers: IncomingHttpHeaders)=>{
        );
      }
    };
+
+   const account = await prisma.account.findFirst({
+    where:{
+      userId:existingUser?.id
+    },
+    select:{
+      providerId:true
+    }
+   });
+
+   if(account?.providerId === "google"){
+    throw new AppError(httpStatus.BAD_REQUEST,"Login with google account. you are not credentials user.")
+   };
     
 
    const response = await auth.api.signInEmail({
@@ -266,6 +279,19 @@ const resetPassService = async (
   confirmPassword:string
 ) => {
   const userEmail = email.trim().toLowerCase();
+
+  const user = await prisma.users.findUnique({
+    where: {
+      email: userEmail,
+    },
+    select:{
+      user_name: true
+    }
+  });
+
+  if(!user){
+    throw new AppError(httpStatus.NOT_FOUND,"User noy found")
+  }
   
   if(newPassword !== confirmPassword){
     throw new AppError(httpStatus.CONFLICT,"New Password and confirm password did not matched.")
@@ -278,6 +304,28 @@ const resetPassService = async (
       password: newPassword,
     },
   });
+
+  if(!result.success){
+    throw new AppError(httpStatus.BAD_REQUEST, "Something went wrong! otp doesn't sent please try again.")
+  }
+
+  const templatePath = path.join(
+    process.cwd(),
+    "/src/template/password-reset-success.ejs",
+  );
+
+  const html = await ejs.renderFile(templatePath, {
+    name: user.user_name,
+    shopUrl: config.frontend_url,
+  });
+
+  await transporter.sendMail({
+    from: config.sender_email,
+    to: userEmail,
+    subject: "Warm Welcome to Kinder Zoon",
+    html,
+  });
+
 
   return {
     

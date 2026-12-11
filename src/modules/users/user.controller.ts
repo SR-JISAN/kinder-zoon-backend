@@ -1,8 +1,6 @@
 import type { Response } from "express";
-
 import statusCode from "http-status";
 import { AuthenticatedRequest } from "../../middleware/auth.middleware";
-import prisma from "../../lib/prisma";
 import { SendResponse } from "../../utils/sendResponse";
 import { userService } from "./users.service";
 import { CatchAsync } from "../../utils/catchAsync";
@@ -52,8 +50,28 @@ const getUserByIdController = CatchAsync(async (req: AuthenticatedRequest, res: 
   });
 });
 
+const updateProfileController = CatchAsync(async(req:AuthenticatedRequest, res: Response)=>{
+
+  const userId = req.user!.id;
+  const body = req.body;
+
+  const result = await userService.updateProfileService(
+    userId,
+    body,
+    req.file?.buffer,
+  );
+
+  SendResponse(res, {
+    success: true,
+    statusCode: statusCode.OK,
+    message: "Your Profile Updated Successfully",
+    data: result,
+  });
+});
+
 export const userController = {
   getMyProfileController,
   getAllUsersController,
   getUserByIdController,
+  updateProfileController,
 };

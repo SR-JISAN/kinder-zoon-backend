@@ -1,0 +1,17 @@
+
+model NotificationPreferences {
+  id                  String   @id @default(uuid())
+  user_id             String   @unique
+
+  order_updates       Boolean  @default(true)
+  payment_updates     Boolean  @default(true)
+  security_alerts     Boolean  @default(true)
+  promotional_updates Boolean  @default(false)
+  email_notifications Boolean  @default(true)
+  push_notifications  Boolean  @default(true)
+
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  user Users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
